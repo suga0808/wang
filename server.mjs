@@ -4,6 +4,7 @@ import { extname, join, normalize } from "node:path";
 
 const root = process.cwd();
 const port = Number(process.env.PORT || 4173);
+const host = process.env.HOST || "0.0.0.0";
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -28,6 +29,7 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Flowen running at http://127.0.0.1:${port}`);
+server.listen(port, host, () => {
+  console.log(`Flowen running on ${host}:${port}`);
+  console.log(`Local preview: http://127.0.0.1:${port}`);
 });

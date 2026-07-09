@@ -1,0 +1,10 @@
+services:
+  flowen:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: flowen-english-app:local
+    container_name: flowen-english-app
+    restart: unless-stopped
+    ports:
+      - "${FLOWEN_PORT:-8080}:80"

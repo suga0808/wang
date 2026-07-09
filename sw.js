@@ -1,5 +1,16 @@
-const CACHE = "flowen-v3";
-const FILES = ["./", "./index.html", "./styles.css", "./app.js", "./icon.svg", "./assets/flowen-coach.png", "./manifest.webmanifest"];
+const CACHE = "flowen-v4";
+const FILES = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./icon.svg",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/apple-touch-icon.png",
+  "./assets/flowen-coach.png",
+  "./manifest.webmanifest",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
