@@ -1,4 +1,4 @@
-const CACHE = "flowen-v4";
+const CACHE = "flowen-v5";
 const FILES = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const FILES = [
   "./assets/apple-touch-icon.png",
   "./assets/flowen-coach.png",
   "./manifest.webmanifest",
+  "./robots.txt",
 ];
 
 self.addEventListener("install", (event) => {
@@ -28,6 +29,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {

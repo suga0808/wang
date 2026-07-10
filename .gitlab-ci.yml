@@ -10,8 +10,12 @@ validate:
   stage: validate
   image: node:22-alpine
   script:
-    - node --check app.js
-    - node --check server.mjs
+    - npm run check
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
 
 build-image:
   stage: build

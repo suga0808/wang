@@ -1,0 +1,17 @@
+{
+  "name": "flowen-english-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Flowen — mobile-first English learning PWA for personal long-term use.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "check": "node --check app.js && node --check server.mjs && node --check scripts/build-static.mjs",
+    "build": "node scripts/build-static.mjs",
+    "preview": "npm run build && node server.mjs dist"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
