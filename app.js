@@ -1,3 +1,10 @@
+import { bindSprint, leaveSprint, openSprint, sprintEntry, sprintPage, sprintReviewEntry, suggestedRecallDay } from "./sprint.js";
+import { bindPronunciation, dailyReviewPage, openDailyReview, pronunciationLinks, pronunciationPage } from "./pronunciation.js";
+import { playAmerican } from "./us-voice.js";
+import { bindNotebook, notebookEntry, notebookPage, openNotebook, openPracticeArchive } from "./notebook.js";
+import { bindPracticeImport, practiceImportPage, openPracticeImport, escapeText } from "./practice-import.js";
+import { bindListeningLibrary, listeningLibraryPage, stopListeningLibrary } from "./listening-library.js";
+
 const state = {
   route: "home",
   previousRoute: "home",
@@ -362,6 +369,7 @@ const taskData = [
   },
 ];
 
+
 function save() {
   localStorage.setItem("flowen-progress", String(state.dailyProgress));
   localStorage.setItem("flowen-completed", JSON.stringify(state.completed));
@@ -377,7 +385,15 @@ function toast(message) {
   toast.timer = setTimeout(() => el.classList.remove("show"), 2400);
 }
 
-function navigate(route) {
+function navigate(route, recallDay) {
+  if (state.route === "listening-library") stopListeningLibrary();
+  if (route === "sprint" || route === "sprint-review") openSprint(route === "sprint-review");
+  else if (["sprint", "sprint-review"].includes(state.route)) leaveSprint();
+  else if (["pronunciation", "daily-recall", "notebook", "practice-archive"].includes(state.route)) window.speechSynthesis?.cancel();
+  if (route === "daily-recall") openDailyReview(recallDay === undefined ? suggestedRecallDay() : Number(recallDay));
+  if (route === "notebook") openNotebook(recallDay === undefined ? suggestedRecallDay() : Number(recallDay));
+  if (route === "practice-archive") openPracticeArchive(recallDay);
+  if (route === "practice-import") openPracticeImport();
   state.previousRoute = state.route;
   state.route = route;
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -408,7 +424,7 @@ function shell(content) {
       </aside>
       <main class="main-area">
         <header class="topbar">
-          <div class="network-state"><span class="network-dot"></span>已在线 · 学习记录已同步</div>
+          <div class="network-state"><span class="network-dot"></span>学习记录保存在本机</div>
           <div class="top-stats">
             <span class="stat-pill">◆ 1,240 XP</span>
             <span class="stat-pill">🔥 12</span>
@@ -446,7 +462,8 @@ function shell(content) {
 }
 
 function isRouteActive(route) {
-  if (route === "path" && ["listening", "speaking", "vocabulary"].includes(state.route)) return true;
+  if (route === "path" && ["listening", "listening-library", "speaking", "vocabulary", "sprint", "pronunciation"].includes(state.route)) return true;
+  if (route === "review" && ["sprint-review", "daily-recall", "notebook", "practice-import", "practice-archive"].includes(state.route)) return true;
   return state.route === route;
 }
 
@@ -455,13 +472,18 @@ function homePage() {
     <section class="page">
       <div class="welcome-row">
         <div>
-          <p class="eyebrow">THURSDAY · DAY 12</p>
-          <h1>早上好，青青。</h1>
-          <p class="subtitle">今天用 18 分钟，把项目进度说得更自然。</p>
+          <p class="eyebrow">YOUR DAILY PRACTICE</p>
+          <h1>你好，青青。</h1>
+          <p class="subtitle">把听懂的英语，变成你能自己说出口的话。</p>
         </div>
         <div class="goal-chip">${icon("spark")}<span><b>本周目标</b><small>4 / 5 天</small></span></div>
       </div>
 
+      ${sprintEntry()}
+      <article class="speech-entry notebook-entry"><div><p class="eyebrow">LISTENING LIBRARY · US</p><h2>分级听力材料</h2><p>从短句到多段听力。先盲听，再看原文、核对要点。</p></div>
+        <button class="secondary-button" data-route="listening-library">开始精听 →</button></article>
+      ${notebookEntry(suggestedRecallDay())}
+      ${pronunciationLinks(suggestedRecallDay())}
       <article class="today-hero">
         <div class="today-copy">
           <div class="live-label"><span></span> 今日主题</div>
@@ -555,6 +577,8 @@ function pathPage() {
   ];
   return `
     <section class="page">
+      ${sprintEntry()}
+      ${pronunciationLinks(suggestedRecallDay())}
       <div class="module-header">
         <div><p class="eyebrow">12-WEEK JOURNEY</p><h1>从“认识”到“会用”</h1><p class="subtitle">一条会根据你的表现实时调整的英语输出路径。</p></div>
         <div class="path-level"><span>B2</span><div><b>当前等级</b><small>距离 B2+ 还差 340 XP</small></div></div>
@@ -608,14 +632,14 @@ function listeningPage() {
       <button class="back-button" data-route="home">← 返回今日任务</button>
       <div class="module-header">
         <div><p class="eyebrow">LISTENING · B2</p><h1>真实语速精听</h1><p class="subtitle">先盲听，再逐步解锁提示。今天专练连读和弱读。</p></div>
-        <span class="stat-pill">第 2 / 5 句</span>
+        <button class="secondary-button" data-route="listening-library">更多分级材料 →</button>
       </div>
       <div class="lesson-layout">
         <article class="lesson-stage">
           <div class="stepper">${[1, 2, 3, 4, 5].map((i) => `<span class="step-dot ${i < 2 ? "done" : i === 2 ? "active" : ""}"></span>`).join("")}</div>
           <div class="lesson-context-bar">
             <span>${icon("listening")} 项目站会</span>
-            <span>US · Emma</span>
+            <span>美式英语 · 系统音色</span>
             <span>真实语速 ${l.speed}x</span>
           </div>
           <p class="lesson-kicker">${l.transcript ? "逐句精听" : "盲听模式"}</p>
@@ -835,7 +859,7 @@ function chatPage() {
             <button class="ghost-button" id="end-chat">结束并生成报告</button>
           </div>
           <div class="chat-messages" id="chat-messages">
-            ${state.chat.map((m) => `<div class="message ${m.type}">${m.text}</div>${m.feedback ? `<div class="feedback-message">${m.feedback}</div>` : ""}`).join("")}
+            ${state.chat.map((m) => `<div class="message ${m.type}">${escapeText(m.text)}</div>${m.feedback ? `<div class="feedback-message">${escapeText(m.feedback)}</div>` : ""}`).join("")}
           </div>
           <div class="chat-compose">
             <button class="round-button" id="mic-chat" style="width:45px;height:45px;font-size:13px;background:var(--coral)">●</button>
@@ -856,6 +880,9 @@ function reviewPage() {
   ];
   return `
     <section class="page">
+      ${notebookEntry(suggestedRecallDay())}
+      ${sprintReviewEntry()}
+      ${pronunciationLinks(suggestedRecallDay(), false)}
       <div class="module-header">
         <div><p class="eyebrow">SPACED REVIEW</p><h1>复习得少一点，记得久一点</h1><p class="subtitle">系统会根据错误类型和遗忘曲线安排复习，不做无效刷题。</p></div>
         <button class="primary-button" id="review-all">开始今日 7 项</button>
@@ -952,8 +979,16 @@ function progressPage() {
 function render() {
   const pages = {
     home: homePage,
+    sprint: sprintPage,
+    "sprint-review": sprintPage,
+    "daily-recall": dailyReviewPage,
+    notebook: notebookPage,
+    "practice-archive": notebookPage,
+    "practice-import": practiceImportPage,
+    pronunciation: pronunciationPage,
     path: pathPage,
     listening: listeningPage,
+    "listening-library": listeningLibraryPage,
     speaking: speakingPage,
     vocabulary: vocabularyPage,
     chat: chatPage,
@@ -962,11 +997,16 @@ function render() {
   };
   document.querySelector("#app").innerHTML = shell((pages[state.route] || homePage)());
   bindEvents();
+  if (["sprint", "sprint-review"].includes(state.route)) bindSprint(render);
+  if (["pronunciation", "daily-recall"].includes(state.route)) bindPronunciation(render, speak, toast);
+  if (["notebook", "practice-archive"].includes(state.route)) bindNotebook(render, speak, toast);
+  if (state.route === "practice-import") bindPracticeImport(render, (id) => { navigate("practice-archive", id); toast("已保存到复习笔记。"); });
+  if (state.route === "listening-library") bindListeningLibrary(render);
 }
 
 function bindEvents() {
   document.querySelectorAll("[data-route]").forEach((el) => {
-    el.addEventListener("click", () => navigate(el.dataset.route));
+    el.addEventListener("click", () => navigate(el.dataset.route, el.dataset.recallDay));
   });
 
   document.querySelectorAll("[data-speed]").forEach((el) => {
@@ -1027,17 +1067,18 @@ function bindEvents() {
 }
 
 function playListening() {
+  if (state.listening.playing) return;
   if (state.listening.plays >= 5) {
     toast("这句话已播放 5 次。试着先写下你听到的内容吧。");
     return;
   }
+  if (!speak("We need to follow up with the client before Friday.", state.listening.speed)) return;
   state.listening.plays += 1;
   state.listening.playing = true;
   render();
-  speak("We need to follow up with the client before Friday.", state.listening.speed);
   setTimeout(() => {
     state.listening.playing = false;
-    render();
+    if (state.route === "listening") render();
   }, 2400 / state.listening.speed);
 }
 
@@ -1064,6 +1105,7 @@ function checkDictation() {
   if (correct) finishTask("listening", 18, false);
   render();
 }
+
 
 function toggleRecording() {
   if (state.speaking.recording) {
@@ -1153,19 +1195,7 @@ function finishTask(id, increment = 18, shouldNavigate = true) {
 }
 
 function speak(text, rate = 1) {
-  if (!("speechSynthesis" in window)) {
-    toast("当前浏览器不支持语音播放。");
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-US";
-  utterance.rate = rate;
-  const americanVoice = window.speechSynthesis
-    .getVoices()
-    .find((voice) => voice.lang.toLowerCase().replace("_", "-").startsWith("en-us"));
-  if (americanVoice) utterance.voice = americanVoice;
-  window.speechSynthesis.speak(utterance);
+  return playAmerican(text, rate, toast);
 }
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

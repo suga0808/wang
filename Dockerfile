@@ -1,7 +1,7 @@
 FROM nginx:1.27-alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html app.js styles.css sw.js manifest.webmanifest icon.svg /usr/share/nginx/html/
+COPY index.html app.js sprint.js sprint-data.js pronunciation.js pronunciation-data.js notebook.js notebook-data.js practice-import.js practice-import-data.js listening-library.js us-voice.js styles.css sw.js manifest.webmanifest icon.svg /usr/share/nginx/html/
 COPY assets/ /usr/share/nginx/html/assets/
 
 EXPOSE 80

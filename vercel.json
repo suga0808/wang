@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/(index\\.html|sw\\.js|app\\.js|styles\\.css|manifest\\.webmanifest)",
+      "source": "/(index\\.html|sw\\.js|app\\.js|sprint(?:-data)?\\.js|pronunciation(?:-data)?\\.js|notebook(?:-data)?\\.js|practice-import(?:-data)?\\.js|listening-library\\.js|us-voice\\.js|styles\\.css|manifest\\.webmanifest)",
       "headers": [
         {
           "key": "Cache-Control",

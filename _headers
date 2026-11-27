@@ -14,6 +14,36 @@
 /app.js
   Cache-Control: no-cache
 
+/sprint.js
+  Cache-Control: no-cache
+
+/sprint-data.js
+  Cache-Control: no-cache
+
+/pronunciation.js
+  Cache-Control: no-cache
+
+/pronunciation-data.js
+  Cache-Control: no-cache
+
+/notebook.js
+  Cache-Control: no-cache
+
+/notebook-data.js
+  Cache-Control: no-cache
+
+/practice-import.js
+  Cache-Control: no-cache
+
+/practice-import-data.js
+  Cache-Control: no-cache
+
+/listening-library.js
+  Cache-Control: no-cache
+
+/us-voice.js
+  Cache-Control: no-cache
+
 /styles.css
   Cache-Control: no-cache
 

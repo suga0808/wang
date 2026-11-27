@@ -11,6 +11,7 @@ validate:
   image: node:22-alpine
   script:
     - npm run check
+    - npm test
     - npm run build
   artifacts:
     paths:

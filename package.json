@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check app.js && node --check server.mjs && node --check scripts/build-static.mjs",
+    "check": "node --check app.js && node --check sprint.js && node --check sprint-data.js && node --check pronunciation.js && node --check pronunciation-data.js && node --check notebook.js && node --check notebook-data.js && node --check practice-import.js && node --check practice-import-data.js && node --check listening-library.js && node --check us-voice.js && node --check sw.js && node --check server.mjs && node --check scripts/build-static.mjs",
+    "test": "node --test",
     "build": "node scripts/build-static.mjs",
     "preview": "npm run build && node server.mjs dist"
   },

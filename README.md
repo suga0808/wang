@@ -18,6 +18,7 @@ npm run dev
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
@@ -31,6 +32,14 @@ npm run preview
 
 ## 已实现
 
+- 7 天听说训练：首听不显示原文，按 4 个信息点自评；精听跟读后看中文释义，接着无稿答题、换题复测
+- 首日/末日对照与隔日复习，记录保存在本机；麦克风录音只在当前步骤回听，不上传或给发音评分
+- 每日短句与短语：7 组，每组 2 个短句和 2 个短语，支持中文提示、正常/慢速美音及本地掌握标记
+- 复习笔记：按训练日预先归档重点语句（含跟读句）、短语与词汇；词汇包含美式 IPA、词性和中英文释义，可播放美音、隐藏中文或单条揭晓、跨天收藏
+- 导入 GPT 练习：复制导入页的提示词到 ChatGPT，粘贴返回的 Flowen JSON 并预览，可按日期保存复盘和双语卡片。也支持粘贴或选择 TXT、Markdown 归档原文；不读取聊天链接、原始录音或整个账号数据包。同日不同复盘可确认后另存，内容不上传。
+- 分级听力材料：从短更新、生活留言过渡到付款故障和评测汇报。播放美音后可独立显示英文原文和中文释义，并核对要点、回答迁移问题。
+- 美式 IPA：单元音、双元音、带 r 的元音及辅音；通过例词、发音位置提示和易混音听辨练习
+- 所有示范使用设备的美式英语合成语音（仅使用 `en-US`，没有可用美音时不会切换到其他口音）；麦克风需要 HTTPS 或本机预览与用户授权，可不录音继续训练
 - 今日任务、连续学习与学习进度
 - Flowen AI 教练品牌角色与统一 SVG 图标系统
 - 紧凑的四步每日学习旅程
@@ -79,7 +88,7 @@ compatibility_date = "2026-07-10"
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name flowen-english-app
+npx wrangler pages deploy dist --project-name flowen-english-app --branch codex/flowen-english-app
 ```
 
 首次运行会让你登录 Cloudflare。部署成功后终端会输出可访问的 HTTPS 地址。
